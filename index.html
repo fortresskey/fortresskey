@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fortress Key | Next-Generation Password Recovery</title>
+    <style>
+        /*
+         * CORE THEME COLORS (Derived from packaging)
+         * BG: #050505 (Near black)
+         * Accent 1 (The Glow): #00f288 (Bright, vibrant digital green)
+         * Accent 2 (Subtle Lines): #0c3321 (Deep forest green, for borders/gradients)
+         * Text/Main: #ffffff (White)
+         * Text/Subtle: #999999 (Gray)
+         */
+
+        :root {
+            --bg-dark: #050505;
+            --accent-glow: #00f288;
+            --accent-deep: #0c3321;
+            --text-main: #ffffff;
+            --text-muted: #999999;
+            --font-stack: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Utility */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: 0.3s ease;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 15px 35px;
+            border-radius: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+        }
+
+        .btn-glow {
+            background-color: var(--accent-glow);
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 242, 136, 0.5);
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 25px rgba(0, 242, 136, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--text-main);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent-glow);
+            color: var(--accent-glow);
+        }
+
+        /* --- Header & Nav --- */
+        header {
+            position: absolute;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            padding: 30px 0;
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* The little green geometric dot from the logo on the box */
+        .logo::before {
+            content: '';
+            display: block;
+            width: 12px;
+            height: 12px;
+            background-color: var(--accent-glow);
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .logo span {
+            color: var(--accent-glow);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 35px;
+        }
+
+        .nav-links a {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-glow);
+        }
+
+        /* --- Hero Section --- */
+        #hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            background: 
+                radial-gradient(circle at center, var(--accent-deep) 0%, var(--bg-dark) 70%),
+                url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48ZyBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMwMDQ0MjIiIGZpbGwtb3BhY2l0eT0iMC4xNSI+PHBhdGggZD0iTTAgMGg0MHY0MEgwVjB6bTIwIDIwaDIwdjIwSDIWMjB6TTAgMjBoMjB2MjBIMFYyMHoyMCAwaDIwdjIwSDIwVjB6Ii8+PC9nPjwvZz48L3N2Zz4='); /* Subtle grid overlay */
+            background-attachment: fixed;
+        }
+
+        /* The large geometric background graphic (inspired by the packaging) */
+        #hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 800px;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PGcgc3Ryb2tlPSIjMDBmMjg4Ii <path d="M0 0l100 100M0 100l100-100M0 50h100M50 0v100"/> stoke-opacity="0.2"/> stroke-width="0.5" fill="none" stroke="#00f288" />');
+            background-size: 100px 100px;
+            opacity: 0.3;
+            mask-image: radial-gradient(circle, black 30%, transparent 70%);
+            -webkit-mask-image: radial-gradient(circle, black 30%, transparent 70%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .hero-content h1 span {
+            color: var(--accent-glow);
+            text-shadow: 0 0 20px rgba(0, 242, 136, 0.6);
+        }
+
+        .hero-tagline {
+            font-size: 1.4rem;
+            color: var(--text-muted);
+            margin-bottom: 50px;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        /* --- Modules/Features Section --- */
+        #modules {
+            padding: 100px 0;
+            background-color: #080808;
+            border-top: 1px solid #1a1a1a;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 60px;
+        }
+
+        .section-title span {
+            border-bottom: 3px solid var(--accent-glow);
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .module-card {
+            background-color: var(--bg-dark);
+            padding: 50px 40px;
+            border-radius: 8px;
+            border: 1px solid #1a1a1a;
+            position: relative;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            overflow: hidden;
+        }
+
+        /* Subtle glow on hover */
+        .module-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-deep);
+            box-shadow: 0 10px 30px rgba(0, 242, 136, 0.05);
+        }
+
+        /* The glowing geometric line effect on top of cards */
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+            transform: scaleX(0);
+            transition: transform 0.5s ease;
+        }
+
+        .module-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .module-icon {
+            font-size: 2.5rem;
+            color: var(--accent-glow);
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        .module-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .module-card p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        /* --- Pricing Section --- */
+        #pricing {
+            padding: 100px 0;
+            background-color: var(--bg-dark);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            justify-content: center;
+        }
+
+        .pricing-card {
+            background-color: #080808;
+            padding: 50px 40px;
+            border-radius: 8px;
+            border: 1px solid #1a1a1a;
+            position: relative;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            text-align: center;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-glow);
+        }
+
+        .pricing-card h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--accent-glow);
+        }
+
+        .pricing-card .price {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .pricing-card .period {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 30px;
+        }
+
+        .pricing-card ul {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 40px;
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .pricing-card ul li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        .pricing-card ul li::before {
+            content: '✓';
+            color: var(--accent-glow);
+            position: absolute;
+            left: 0;
+        }
+
+        /* --- Bitcoin Section --- */
+        #bitcoin-payment {
+            padding: 80px 0;
+            background-color: #080808;
+            border-top: 1px solid #1a1a1a;
+            text-align: center;
+            position: relative; /* For alignment */
+        }
+
+        #bitcoin-payment h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            color: var(--accent-glow);
+        }
+
+        #bitcoin-payment p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .bitcoin-icon {
+            font-size: 3rem;
+            color: #f7931a; /* Standard Bitcoin orange */
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        /* --- Payment Overlay (Plain Modal) --- */
+        .payment-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            display: none; /* Initially hidden */
+            align-items: center;
+            justify-content: center;
+        }
+
+        .payment-details {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            padding: 50px;
+            border-radius: 8px;
+            text-align: left;
+            max-width: 750px;
+            width: 90%;
+            font-family: monospace; /* Giving a technical, slightly raw feel */
+        }
+
+        .payment-details h3 {
+            color: var(--accent-glow);
+            font-family: var(--font-stack);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .payment-details h4 {
+            color: #fff;
+            font-family: var(--font-stack);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .address-box {
+            background-color: #000;
+            color: #eee;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            margin-bottom: 30px;
+            word-wrap: break-word;
+            border: 1px solid #444;
+        }
+
+        .payment-details p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .label {
+            color: #fff;
+            display: block;
+            margin-bottom: 8px;
+            font-family: var(--font-stack);
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            background-color: #111;
+            border: 1px solid #333;
+            color: #fff;
+            font-family: var(--font-stack);
+            font-size: 14px;
+            border-radius: 4px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-glow);
+        }
+
+        .close-btn {
+            float: right;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 20px;
+        }
+
+        .close-btn:hover {
+            color: #fff;
+        }
+
+        /* --- Footer --- */
+        footer {
+            padding: 80px 0 40px;
+            color: var(--text-muted);
+            font-size: 14px;
+            background-color: var(--bg-dark);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1a1a1a;
+            padding-bottom: 40px;
+            margin-bottom: 30px;
+        }
+
+        .footer-logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .footer-links {
+            list-style: none;
+            display: flex;
+            gap: 25px;
+        }
+
+        .copyright {
+            text-align: center;
+            opacity: 0.5;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.8rem;
+            }
+            .nav-links {
+                display: none;
+            }
+            #hero::before {
+                width: 100%;
+                height: 100%;
+            }
+            .payment-details {
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header & Navigation -->
+    <header>
+        <nav>
+            <div class="container">
+                <a href="#" class="logo">FORTRESS <span>KEY</span></a>
+                <ul class="nav-links">
+                    <li><a href="#modules">Technology</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                    <li><a href="#">Enterprise</a></li>
+                </ul>
+                <a href="#" class="btn btn-outline">Client Portal</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="hero">
+        <div class="container hero-content">
+            <h1>Unlock Your <span>Digital</span> Assets.</h1>
+            <p class="hero-tagline">Comprehensive password recovery and cryptographic analysis for security professionals.</p>
+            <div class="hero-btns">
+                <a href="#pricing" class="btn btn-glow">Get License</a>
+                <a href="#modules" class="btn btn-outline">Explore Core</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modules Section -->
+    <section id="modules">
+        <div class="container">
+            <h2 class="section-title"><span>Recovery Modules</span></h2>
+            
+            <div class="modules-grid">
+                
+                <!-- Module 1 -->
+                <div class="module-card">
+                    <div class="module-icon">◈</div>
+                    <h3>Multi-Vector Attack</h3>
+                    <p>Execute dictionary, brute-force, and complex hybrid attacks using sophisticated mutation engines.</p>
+                </div>
+
+                <!-- Module 2 -->
+                <div class="module-card">
+                    <div class="module-icon">𝄆</div>
+                    <h3>GPU Acceleration</h3>
+                    <p>Leverage massive parallel processing power to achieve recovery benchmarks 50x faster than traditional methods.</p>
+                </div>
+
+                <!-- Module 3 -->
+                <div class="module-card">
+                    <div class="module-icon">⛨</div>
+                    <h3>Security Auditing</h3>
+                    <p>Analyze local credential stores and enforce stronger password policies through proactive vulnerability detection.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing">
+        <div class="container">
+            <h2 class="section-title"><span>Single License</span></h2>
+            
+            <div class="pricing-grid">
+                
+                <!-- Pro Plan -->
+                <div class="pricing-card">
+                    <h3>Pro</h3>
+                    <div class="price">$1799.00</div>
+                    <div class="period">one-time-payment</div>
+                    <ul>
+                        <li>Advanced Recovery Engine</li>
+                        <li>3 Device Licenses</li>
+                        <li>Priority Support</li>
+                        <li>GPU Acceleration</li>
+                        <li>Security Auditing Tools</li>
+                        <li>Enterprise-grade Cryptography</li>
+                    </ul>
+                    <a href="#bitcoin-payment" class="btn btn-glow">Select Plan</a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Bitcoin Payment Section -->
+    <section id="bitcoin-payment">
+        <div class="container">
+            <div class="bitcoin-icon">₿</div>
+            <h2>Secure Payment with Bitcoin</h2>
+            <p>We accept Bitcoin as a secure and private payment method for all our plans. After selecting your plan, you will be provided with a unique Bitcoin address and the exact amount to transfer. Your license will be activated once the transaction is confirmed on the blockchain.</p>
+            <a href="javascript:void(0)" class="btn btn-outline" id="proceed-btn">Proceed to Payment</a>
+        </div>
+    </section>
+
+    <!-- Payment Overlay (Hidden by Default) -->
+    <div class="payment-overlay" id="payment-overlay">
+        <div class="container">
+            <div class="payment-details">
+                <span class="close-btn" id="close-overlay">&times;</span>
+                <h3>Payment Verification Initiated</h3>
+                
+                <h4>1. TRANSFER FUNDS</h4>
+                <p>Please send exactly $1799.00 USD equivalent in Bitcoin to the following address:</p>
+                <div class="address-box">ed90868cb4194d4b8897368130dcd21f577f776947d8096fd7270a1aeacad434</div>
+                
+                <h4>2. CONFIRM ACTIVATION EMAIL</h4>
+                <p>Provide the email address where your secure download link and decryption key will be sent upon payment confirmation.</p>
+                <div class="form-group">
+                    <label for="activation_email" class="label">Activation Email Address:</label>
+                    <input type="email" id="activation_email" class="form-input" placeholder="e.g., secure@fortresskey.local" required>
+                </div>
+
+                <p style="font-size: 13px; font-style: italic;">Note: The transfer can take up to 24 hours depending on network traffic. The activation link will be sent strictly to the provided email.</p>
+                
+                <a href="javascript:void(0)" class="btn btn-glow" style="margin-top: 10px;" onclick="submitPayment()">Submit Confirmation</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">FORTRESS KEY</div>
+                <ul class="footer-links">
+                    <li><a href="#">Contact</a></li>
+                    <li><a href="#">Legal</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                </ul>
+            </div>
+            <p class="copyright">&copy; 2024 Fortress Key. All rights reserved. Use strictly for authorized security auditing.</p>
+        </div>
+    </footer>
+
+    <!-- Basic Script for interaction -->
+    <script>
+        document.getElementById('proceed-btn').addEventListener('click', function() {
+            document.getElementById('payment-overlay').style.display = 'flex';
+        });
+
+        document.getElementById('close-overlay').addEventListener('click', function() {
+            document.getElementById('payment-overlay').style.display = 'none';
+        });
+
+        // Simple placeholder for submission
+        function submitPayment() {
+            var emailInput = document.getElementById('activation_email').value;
+            if (emailInput) {
+                alert("Payment initiation confirmed. We will verify the transaction on the blockchain and send the key link to " + emailInput + ".");
+                document.getElementById('payment-overlay').style.display = 'none';
+            } else {
+                alert("Please provide a valid activation email.");
+            }
+        }
+    </script>
+
+</body>
+</html>
